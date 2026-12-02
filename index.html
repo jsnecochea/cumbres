@@ -232,7 +232,8 @@ function leeToken(){const m=(location.hash+'&'+location.search).match(/[#?&]t=([
  try{return localStorage.getItem(LS_T)||''}catch(e){return ''}}
 function estado(titulo,texto,boton){$('#aviso').hidden=true;$('#app').innerHTML='<div class="est">'+(boton===undefined?'<div class="spin"></div>':'')+'<h1>'+titulo+'</h1>'+(texto?'<p>'+texto+'</p>':'')+(boton?'<button data-reintenta>'+boton+'</button>':'')+'</div>'}
 function aviso(t){const a=$('#aviso');if(!t){a.hidden=true;return}a.hidden=false;a.innerHTML='<div>'+t+'</div>'}
-function muestra(d,viejo){window.CUMBRES=d;ids=Datos.mis();stack=[{n:'inicio'}];pintar();
+function muestra(d,viejo,conserva){const y=window.scrollY,pila=stack;window.CUMBRES=d;ids=Datos.mis();stack=conserva?pila:[{n:'inicio'}];
+ try{pintar();if(conserva)window.scrollTo(0,y)}catch(e){stack=[{n:'inicio'}];pintar()}
  aviso(viejo?'Sin conexión. Mostrando datos al '+hora(d.generadoEn)+'.':'')}
 async function traer(t){const c=new AbortController(),to=setTimeout(()=>c.abort(),25000);
  try{const r=await fetch(API_URL+'?token='+encodeURIComponent(t),{signal:c.signal,cache:'no-store'});return await r.json()}finally{clearTimeout(to)}}
@@ -244,12 +245,13 @@ async function cargar(){
  if(ult)muestra(ult.d,false);else estado('Cargando…','');
  try{
   const j=await traer(t);
-  if(j&&j.ok){try{localStorage.setItem(LS_D,JSON.stringify({t:t,d:j}))}catch(e){}muestra(j,false);return}
+  if(j&&j.ok){try{localStorage.setItem(LS_D,JSON.stringify({t:t,d:j}))}catch(e){}const igual=ult&&JSON.stringify(ult.d.colonia)===JSON.stringify(j.colonia)&&JSON.stringify(ult.d.casa)===JSON.stringify(j.casa);
+   if(igual)aviso('');else muestra(j,false,!!ult);return}
   if(j&&(j.error==='token_invalido'||j.error==='token_vencido')){try{localStorage.removeItem(LS_D)}catch(e){}
    estado(j.error==='token_vencido'?'Tu enlace venció':'Enlace no válido','Pide a la administración de la colonia un enlace nuevo.');return}
   throw new Error('temporal')
  }catch(e){
-  if(ult)muestra(ult.d,true);
+  if(ult)aviso('Sin conexión. Mostrando datos al '+hora(ult.d.generadoEn)+'.');
   else estado('No pudimos cargar','Revisa tu conexión e intenta de nuevo.','Reintentar')
  }}
 document.addEventListener('click',e=>{if(e.target.closest('[data-reintenta]')){estado('Cargando…','');cargar()}});
