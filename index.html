@@ -150,9 +150,9 @@ function plano(){const n=[0,0,0,0];Datos.ids().forEach(i=>{const m=Datos.lote(i)
 function infoLote(n){const L=Datos.lote(n),m=L.meses,q=(a,b)=>'<div class="q2"><span class="a">'+a+'</span><span class="v">'+b+'</span></div>',y=Datos.anio(),an=Datos.adelantoAnios();
  let x='<div style="font-size:26px;font-weight:700">Lote '+n+'</div><div style="font-size:21px;margin-top:6px"><span class="dot" style="background:'+colorM(m)+'"></span>'+txtLote(m)+'</div><div style="margin-top:8px">';
  if(L.adelanto)x+=q('Cuotas '+an.join(' y '),'Pagadas en '+Datos.adelantoMes()+' de '+y);
- if(L.pagado>0)x+=q('Pagado en '+y,peso(L.pagado));
- if(m>0)x+=q('Total adeudado',peso(L.falta));
- sheet(x+'</div><div style="font-size:14px;color:#5f5e5a;margin-top:10px">Situación al '+Datos.corte()+'.</div>')}
+ if(m>0)x+=q('Adeudo',peso(L.falta));
+ if(m>0&&(vistaMulta||Datos.multaOn())&&multaDe(m)>0)x+=q('Multa',multaDe(m)+' meses');
+ sheet(x+'</div><div style="font-size:14px;color:#5f5e5a;margin-top:10px">Situación al '+(m>0?'Situación':'Al corriente')+' al '+Datos.corte()+'.</div>')}
 function gasta(){const R=RC(),T=sum(R.map(r=>r.total)),p=pct(R.map(r=>r.total)),c=Datos.caja(),ent=Datos.entro(),y=Datos.anio();
  return '<div class="top"><div class="back" data-back style="margin:0">'+BACK+'Inicio</div><button class="yr" data-anio>'+y+' &nbsp;☰</button></div>'+
  '<div class="tile"><div style="background:#e6f1fb;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span style="font-size:15px;color:var(--az)">En caja hoy</span><span class="n" style="font-size:26px;font-weight:600;color:var(--az)">'+peso(c.final)+'</span></div>'+
@@ -201,8 +201,8 @@ function popLoteE(n){const L=Datos.lote(n),y=Datos.anio(),an=Datos.adelantoAnios
  let h='<div style="font-size:16px;font-weight:600">Lote '+n+'</div>';
  if(L.adelanto)h+='<div style="font-size:22px;font-weight:600;margin:2px 0 8px">Adelantó '+an.join(' y ')+'</div>'+q('Cuotas '+an.join(' y '),'Pagadas en '+Datos.adelantoMes()+' de '+y)+'<div class="sp">En '+Datos.adelantoMes()+' de '+y+' este lote pagó por adelantado las cuotas de '+an.join(' y ')+'. Ese ingreso se registró en '+y+', por eso en '+an.join(' y ')+' no tendrá pagos registrados y aparecerá en ceros, al corriente.</div>';
  else{h+='<div style="font-size:22px;font-weight:600;margin:2px 0 8px;color:'+(m>12?'var(--rj)':m>3?'#B26A00':m>0?'#558B2F':'var(--vd)')+'">'+(m>0?'Debe '+fmt(m)+' '+(fmt(m)==1?'mes':'meses'):'Al corriente')+'</div>';
-  if(L.pagado>0)h+=q('Pagado en '+y,peso(L.pagado));if(m>0)h+=q('Total adeudado',peso(L.falta));
-  h+='<div class="sp">'+(m>0?'Situación al '+Datos.corte()+'.':'Cuotas de '+y+' al corriente, al '+Datos.corte()+'.')+'</div>'}
+  if(m>0)h+=q('Adeudo',peso(L.falta));if(m>0&&(vistaMulta||Datos.multaOn())&&multaDe(m)>0)h+=q('Multa',multaDe(m)+' meses');
+  h+='<div class="sp">'+(m>0?'Situación al '+Datos.corte()+'.':'Al corriente, al '+Datos.corte()+'.')+'</div>'}
  sheet(h)}
 function menuAnio(){const y=Datos.anio();
  sheet('<div style="font-size:20px;font-weight:700;margin-bottom:6px">Año</div><div class="r" style="font-size:18px"><b>'+y+'</b><span style="color:var(--vd)">✓</span></div><div class="r" style="font-size:18px;color:#b4b2a9"><span>'+(y+1)+'</span><span></span></div>')}
