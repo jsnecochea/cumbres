@@ -103,7 +103,7 @@ const fmt=m=>Math.max(0,Math.round(m));
 const CHEV='<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',BACK='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
 const COLOR={v:'#2E7D32',a:'#8BC34A',m:'#B26A00',r:'#C62828'};
 const colorM=m=>m<=0?COLOR.v:m<=3?COLOR.a:m<=12?COLOR.m:COLOR.r;
-const txtLote=m=>m<=0?'Al corriente':'Debes '+fmt(m)+' '+(fmt(m)==1?'mes':'meses');
+const txtLote=(m,ajeno)=>m<=0?'Al corriente':(ajeno?'Debe ':'Debes ')+fmt(m)+' '+(fmt(m)==1?'mes':'meses');
 const multaDe=m=>m<=12?0:2*Math.floor(m/12);
 function pct(a){const t=sum(a);if(!t)return a.map(()=>0);const v=a.map(x=>x/t*100),fl=v.map(Math.floor);let rest=100-sum(fl);v.map((x,i)=>[x-fl[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,rest).forEach(o=>fl[o[1]]++);return fl}
 const P=(p,i)=>p[i]?p[i]+'%':'<1%';
@@ -148,11 +148,11 @@ function plano(){const n=[0,0,0,0];Datos.ids().forEach(i=>{const m=Datos.lote(i)
  const lab=['Al corriente','1 a 3 meses','4 a 12 meses','Más de 12'],col=[COLOR.v,COLOR.a,COLOR.m,COLOR.r];
  return atr('Inicio')+'<h1>Plano</h1><div class="tile"><div class="zoomwrap" id="pl"></div></div><div class="tile" style="padding:6px 18px">'+lab.map((l,i)=>n[i]?'<div class="lg"><span><span class="dot" style="background:'+col[i]+'"></span>'+l+'</span><b class="n">'+n[i]+(n[i]==1?' lote':' lotes')+'</b></div>':'').join('')+'</div><div class="p">Toca un lote para ver su estado.</div>'}
 function infoLote(n){const L=Datos.lote(n),m=L.meses,q=(a,b)=>'<div class="q2"><span class="a">'+a+'</span><span class="v">'+b+'</span></div>',y=Datos.anio(),an=Datos.adelantoAnios();
- let x='<div style="font-size:26px;font-weight:700">Lote '+n+'</div><div style="font-size:21px;margin-top:6px"><span class="dot" style="background:'+colorM(m)+'"></span>'+txtLote(m)+'</div><div style="margin-top:8px">';
+ let x='<div style="font-size:26px;font-weight:700">Lote '+n+'</div><div style="font-size:21px;margin-top:6px"><span class="dot" style="background:'+colorM(m)+'"></span>'+txtLote(m,!ids.includes(String(n)))+'</div><div style="margin-top:8px">';
  if(L.adelanto)x+=q('Cuotas '+an.join(' y '),'Pagadas en '+Datos.adelantoMes()+' de '+y);
  if(m>0)x+=q('Adeudo',peso(L.falta));
  if(m>0&&(vistaMulta||Datos.multaOn())&&multaDe(m)>0)x+=q('Multa',multaDe(m)+' meses');
- sheet(x+'</div><div style="font-size:14px;color:#5f5e5a;margin-top:10px">Situación al '+(m>0?'Situación':'Al corriente')+' al '+Datos.corte()+'.</div>')}
+ sheet(x+'</div><div style="font-size:14px;color:#5f5e5a;margin-top:10px">'+(m>0?'Situación':'Al corriente')+' al '+Datos.corte()+'.</div>')}
 function gasta(){const R=RC(),T=sum(R.map(r=>r.total)),p=pct(R.map(r=>r.total)),c=Datos.caja(),ent=Datos.entro(),y=Datos.anio();
  return '<div class="top"><div class="back" data-back style="margin:0">'+BACK+'Inicio</div><button class="yr" data-anio>'+y+' &nbsp;☰</button></div>'+
  '<div class="tile"><div style="background:#e6f1fb;border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px"><span style="font-size:15px;color:var(--az)">En caja hoy</span><span class="n" style="font-size:26px;font-weight:600;color:var(--az)">'+peso(c.final)+'</span></div>'+
