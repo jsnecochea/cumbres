@@ -88,7 +88,7 @@ const Datos=(()=>{
   adelantoMes(){const a=D.ingreso('adelanto');if(!a)return '';const i=a.meses.findIndex(v=>v>0);return i<0?'':MES[i]},
   ingresos(){return C().colonia.ingresos.map(c=>Object.assign({total:sum(c.meses)},c))},
   ingreso:id=>D.ingresos().find(c=>c.id===id),
-  rubros(){return C().colonia.egresos.map(r=>({nombre:r.nombre,total:Math.round(r.total),meses:r.meses.map(Math.round),
+  rubros(){return C().colonia.egresos.filter(r=>!(r.nombre==='Convivios'&&!r.total)).map(r=>({nombre:r.nombre==='Convivios'?'Reunión de colonos':r.nombre,total:Math.round(r.total),meses:r.meses.map(Math.round),
      conceptos:r.conceptos.map(c=>({nombre:nombreConc(c.nombre),corto:corto(c.nombre),total:Math.round(c.total),pagos:c.pagos.map(p=>({f:p.fecha,m:Math.round(p.monto),d:limpia(p.desc),desglose:p.desglose}))}))}))
     .sort((a,b)=>b.total-a.total).map((r,i)=>Object.assign(r,{color:COL[i%COL.length]}))},
   salio:()=>sum(D.rubros().map(r=>r.total)),
