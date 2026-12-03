@@ -11,7 +11,7 @@ h1{font-size:32px;font-weight:700;margin:14px 4px 16px;letter-spacing:-.5px}
 .top{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 16px}.top h1{margin:0}
 .yr{font-size:17px;font-weight:600;color:var(--az);white-space:nowrap;cursor:pointer;background:none;border:0;padding:6px 0 6px 10px;font-family:inherit}
 .card{border-radius:22px;padding:20px;margin:0 0 14px;height:104px;display:flex;flex-direction:column;justify-content:center;color:#fff}
-.card .big{font-size:28px;font-weight:700;line-height:1.15}.card .sub{font-size:17px;opacity:.95;margin-top:4px}
+.card .big{font-size:28px;font-weight:700;line-height:1.15}.card.split{padding:0;overflow:hidden;gap:0}.card .half{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 20px}.card .half .big{font-size:22px;white-space:nowrap}.card .chip{font-size:14px;font-weight:600;background:rgba(255,255,255,.22);border-radius:9px;padding:3px 10px;white-space:nowrap}.card .sub{font-size:17px;opacity:.95;margin-top:4px}
 .tile{background:var(--w);border-radius:22px;padding:16px;margin:0 0 14px}
 @media(max-width:380px){.tile{padding:14px 12px}}
 .tap{cursor:pointer}
@@ -117,12 +117,15 @@ const atr=(txt)=>'<div class="back" data-back>'+BACK+txt+'</div>';
 function sheet(h){$('#sh').innerHTML='<button class="x" aria-label="Cerrar" data-x>×</button>'+h;$('#mo').classList.add('on')}
 function cierra(){$('#mo').classList.remove('on')}
 /* ===== piezas ===== */
+const lotesTxt=a=>{const x=a.slice().sort((p,q)=>p-q);return (x.length>1?'Lotes ':'Lote ')+(x.length>1?x.slice(0,-1).join(', ')+' y '+x[x.length-1]:x[0])};
 function tarjeta(click){
- const M=ids.map(i=>Datos.lote(i).meses),tot=sum(M);let c,t,s;
- c=colorM(tot);
+ const deben=ids.filter(i=>Datos.lote(i).meses>0),bien=ids.filter(i=>Datos.lote(i).meses<=0),tot=sum(deben.map(i=>Datos.lote(i).meses)),go=click?' data-go="casa"':'';
+ if(deben.length&&bien.length){
+  return '<div class="card split"'+go+'><div class="half" style="background:'+COLOR.v+'"><span class="big">Estás al corriente</span><span class="chip">'+lotesTxt(bien)+'</span></div><div class="half" style="background:'+colorM(tot)+'"><span class="big">Debes '+fmt(tot)+' '+(fmt(tot)==1?'mes':'meses')+'</span><span class="chip">'+lotesTxt(deben)+'</span></div></div>'}
+ let c=colorM(tot),t,s;
  if(tot<=0){t='Estás al corriente';s='Gracias por tu cuota'}
- else{t='Debes '+fmt(tot)+' '+(fmt(tot)==1?'mes':'meses');s=ids.length>1?'En tus '+ids.length+' lotes':'Pendiente de tu lote'}
- return '<div class="card" style="background:'+c+'"'+(click?' data-go="casa"':'')+'><div><div class="big">'+t+'</div><div class="sub">'+s+'</div></div></div>'}
+ else{t='Debes '+fmt(tot)+' '+(fmt(tot)==1?'mes':'meses');s=ids.length>1?'En total · '+lotesTxt(deben):'Pendiente de tu lote'}
+ return '<div class="card" style="background:'+c+'"'+go+'><div><div class="big">'+t+'</div><div class="sub">'+s+'</div></div></div>'}
 function pinta(cont,tap){
  const sv=$('#tplSvg').content.cloneNode(true).querySelector('svg');
  sv.querySelectorAll('.lote').forEach(p=>{const n=p.id.replace('lote-','');p.style.fill=ids.includes(n)?'#0057ff':colorM(Datos.lote(n).meses);if(tap)p.addEventListener('click',()=>infoLote(n))});
