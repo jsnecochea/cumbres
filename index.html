@@ -119,13 +119,16 @@ function cierra(){$('#mo').classList.remove('on')}
 /* ===== piezas ===== */
 const lotesTxt=a=>{const x=a.slice().sort((p,q)=>p-q);return (x.length>1?'Lotes ':'Lote ')+(x.length>1?x.slice(0,-1).join(', ')+' y '+x[x.length-1]:x[0])};
 function tarjeta(click){
- const deben=ids.filter(i=>Datos.lote(i).meses>0),bien=ids.filter(i=>Datos.lote(i).meses<=0),tot=sum(deben.map(i=>Datos.lote(i).meses)),go=click?' data-go="casa"':'';
- if(deben.length&&bien.length){
-  return '<div class="card split"'+go+'><div class="half" style="background:'+COLOR.v+'"><span class="big">Estás al corriente</span><span class="chip">'+lotesTxt(bien)+'</span></div><div class="half" style="background:'+colorM(tot)+'"><span class="big">Debes '+fmt(tot)+' '+(fmt(tot)==1?'mes':'meses')+'</span><span class="chip">'+lotesTxt(deben)+'</span></div></div>'}
- let c=colorM(tot),t,s;
- if(tot<=0){t='Estás al corriente';s='Gracias por tu cuota'}
- else{t='Debes '+fmt(tot)+' '+(fmt(tot)==1?'mes':'meses');s=ids.length>1?'En total · '+lotesTxt(deben):'Pendiente de tu lote'}
- return '<div class="card" style="background:'+c+'"'+go+'><div><div class="big">'+t+'</div><div class="sub">'+s+'</div></div></div>'}
+ const go=click?' data-go="casa"':'',G={};
+ ids.forEach(i=>{const m=Math.max(0,Datos.lote(i).meses);(G[m]=G[m]||[]).push(i)});
+ const K=Object.keys(G).map(Number).sort((p,q)=>p-q),mes=m=>'Debes '+fmt(m)+' '+(fmt(m)==1?'mes':'meses');
+ if(K.length>1){
+  const fz=K.length<=2?22:K.length==3?18:K.length==4?15:13;
+  return '<div class="card split"'+go+'>'+K.map(m=>'<div class="half" style="background:'+colorM(m)+'"><span class="big" style="font-size:'+fz+'px">'+(m<=0?'Estás al corriente':mes(m))+'</span><span class="chip">'+lotesTxt(G[m])+'</span></div>').join('')+'</div>'}
+ const m=K[0];let t,s;
+ if(m<=0){t='Estás al corriente';s='Gracias por tu cuota'}
+ else{t=mes(m);s=ids.length>1?'En cada uno · '+lotesTxt(ids):'Pendiente de tu lote'}
+ return '<div class="card" style="background:'+colorM(m)+'"'+go+'><div><div class="big">'+t+'</div><div class="sub">'+s+'</div></div></div>'}
 function pinta(cont,tap){
  const sv=$('#tplSvg').content.cloneNode(true).querySelector('svg');
  sv.querySelectorAll('.lote').forEach(p=>{const n=p.id.replace('lote-','');p.style.fill=ids.includes(n)?'#0057ff':colorM(Datos.lote(n).meses);if(tap)p.addEventListener('click',()=>infoLote(n))});
