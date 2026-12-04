@@ -249,7 +249,7 @@ async function cargar(){
  if(!t){estado('Falta tu enlace','Abre el enlace personal que te enviaron por WhatsApp.');return}
  let ult=null;try{ult=JSON.parse(localStorage.getItem(LS_D)||'null')}catch(e){}
  if(!ult||ult.t!==t)ult=null;
- if(ult)muestra(ult.d,false);else esqueleto();
+ if(ult){try{muestra(ult.d,false)}catch(e){ult=null;try{localStorage.removeItem(LS_D)}catch(_){}esqueleto()}}else esqueleto();
  try{
   const j=await traer(t);
   if(j&&j.ok){try{localStorage.setItem(LS_D,JSON.stringify({t:t,d:j}))}catch(e){}const igual=ult&&JSON.stringify(ult.d.colonia)===JSON.stringify(j.colonia)&&JSON.stringify(ult.d.casa)===JSON.stringify(j.casa);
